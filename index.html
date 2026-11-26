@@ -71,14 +71,28 @@
           <form id="pricing-form" class="panel form-card" novalidate>
             <div class="card-heading"><span class="heading-icon blue-icon">▦</span><div><h2>Dados da impressão</h2><p>Informe o consumo da peça e os custos da sua impressora.</p></div></div>
             <label for="product-name">Nome do produto</label>
-            <input id="product-name" name="productName" type="text" maxlength="80" placeholder="Ex.: Suporte articulado" required>
+            <input id="product-name" name="productName" type="text" maxlength="80" list="product-name-suggestions" placeholder="Ex.: Suporte articulado" required>
+            <datalist id="product-name-suggestions">
+              <option value="Suporte para celular"></option>
+              <option value="Suporte articulado"></option>
+              <option value="Vaso decorativo"></option>
+              <option value="Miniatura personalizada"></option>
+              <option value="Chaveiro personalizado"></option>
+              <option value="Organizador de mesa"></option>
+              <option value="Caixa organizadora"></option>
+              <option value="Gancho de parede"></option>
+              <option value="Porta-cabos"></option>
+              <option value="Peça de reposição"></option>
+              <option value="Engrenagem"></option>
+              <option value="Brinquedo articulado"></option>
+            </datalist>
             <div class="form-row">
               <div class="field"><label for="material-type">Material</label><select id="material-type" name="materialType" required></select></div>
-              <div class="field"><label for="material-amount">Quantidade utilizada <span id="material-unit">(g)</span></label><div class="input-affix"><input id="material-amount" name="materialAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="0" required><span id="material-unit-suffix">g</span></div></div>
+              <div class="field"><label for="material-amount">Quantidade utilizada</label><div class="input-affix"><input id="material-amount" name="materialAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="0" required><select id="material-amount-unit" name="materialAmountUnit" aria-label="Unidade da quantidade"></select></div><small id="material-amount-help">A partir de 1.000 g, a quantidade é convertida automaticamente para kg.</small></div>
             </div>
             <div class="form-row">
               <div class="field"><label for="material-rate">Preço do material</label><div class="input-affix"><span>R$</span><input id="material-rate" name="materialRate" type="number" min="0" step="0.01" inputmode="decimal" required><span id="material-rate-unit">/kg</span></div><small>Preço editável; a tabela abaixo é ilustrativa.</small></div>
-              <div class="field"><label for="print-time">Tempo de impressão</label><div class="input-affix"><input id="print-time" name="printTime" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0" required><span>horas</span></div></div>
+              <div class="field"><label for="print-time">Tempo de impressão</label><div class="input-affix"><input id="print-time" name="printTime" type="number" min="0" step="any" inputmode="decimal" placeholder="0" required><select id="print-time-unit" name="printTimeUnit" aria-label="Unidade do tempo de impressão"><option value="hours">horas</option><option value="minutes">minutos</option></select></div><small>A partir de 60 minutos, o valor é convertido automaticamente para horas.</small></div>
             </div>
             <div class="form-row">
               <div class="field"><label for="printer-power">Potência média da impressora</label><div class="input-affix"><input id="printer-power" name="printerPower" type="number" min="0" step="1" inputmode="decimal" value="150" required><span>W</span></div><small>Consulte a potência média do equipamento.</small></div>
@@ -127,7 +141,17 @@
             <tr><td>ABS</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="110" aria-label="Preço ilustrativo de ABS por quilograma" data-material-rate="abs"><span>/kg</span></label></td></tr>
             <tr><td>PETG</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="120" aria-label="Preço ilustrativo de PETG por quilograma" data-material-rate="petg"><span>/kg</span></label></td></tr>
             <tr><td>TPU</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="160" aria-label="Preço ilustrativo de TPU por quilograma" data-material-rate="tpu"><span>/kg</span></label></td></tr>
+            <tr><td>ASA</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="150" aria-label="Preço ilustrativo de ASA por quilograma" data-material-rate="asa"><span>/kg</span></label></td></tr>
+            <tr><td>Nylon (PA)</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="220" aria-label="Preço ilustrativo de Nylon PA por quilograma" data-material-rate="nylon-pa"><span>/kg</span></label></td></tr>
+            <tr><td>Policarbonato (PC)</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="180" aria-label="Preço ilustrativo de policarbonato por quilograma" data-material-rate="pc"><span>/kg</span></label></td></tr>
+            <tr><td>HIPS</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="115" aria-label="Preço ilustrativo de HIPS por quilograma" data-material-rate="hips"><span>/kg</span></label></td></tr>
+            <tr><td>PVA solúvel</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="250" aria-label="Preço ilustrativo de PVA solúvel por quilograma" data-material-rate="pva"><span>/kg</span></label></td></tr>
+            <tr><td>PLA com fibra de carbono</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="180" aria-label="Preço ilustrativo de PLA com fibra de carbono por quilograma" data-material-rate="pla-carbon-fiber"><span>/kg</span></label></td></tr>
+            <tr><td>PETG com fibra de carbono</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="190" aria-label="Preço ilustrativo de PETG com fibra de carbono por quilograma" data-material-rate="petg-carbon-fiber"><span>/kg</span></label></td></tr>
+            <tr><td>PLA com madeira</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="160" aria-label="Preço ilustrativo de PLA com madeira por quilograma" data-material-rate="wood-pla"><span>/kg</span></label></td></tr>
             <tr><td>Resina UV</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="180" aria-label="Preço ilustrativo de resina UV por litro" data-material-rate="resina-uv"><span>/L</span></label></td></tr>
+            <tr><td>Resina lavável em água</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="200" aria-label="Preço ilustrativo de resina lavável em água por litro" data-material-rate="resina-water-washable"><span>/L</span></label></td></tr>
+            <tr><td>Resina ABS-like</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="220" aria-label="Preço ilustrativo de resina ABS-like por litro" data-material-rate="resina-abs-like"><span>/L</span></label></td></tr>
           </tbody></table></div>
         </section>
         <details class="panel utility-details">

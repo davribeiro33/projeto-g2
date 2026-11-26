@@ -15,7 +15,17 @@ const materials = [
   { id: "abs", name: "ABS", unit: "g", rateUnit: "/kg" },
   { id: "petg", name: "PETG", unit: "g", rateUnit: "/kg" },
   { id: "tpu", name: "TPU", unit: "g", rateUnit: "/kg" },
-  { id: "resina-uv", name: "Resina UV", unit: "mL", rateUnit: "/L" }
+  { id: "asa", name: "ASA", unit: "g", rateUnit: "/kg" },
+  { id: "nylon-pa", name: "Nylon (PA)", unit: "g", rateUnit: "/kg" },
+  { id: "pc", name: "Policarbonato (PC)", unit: "g", rateUnit: "/kg" },
+  { id: "hips", name: "HIPS", unit: "g", rateUnit: "/kg" },
+  { id: "pva", name: "PVA solúvel", unit: "g", rateUnit: "/kg" },
+  { id: "pla-carbon-fiber", name: "PLA com fibra de carbono", unit: "g", rateUnit: "/kg" },
+  { id: "petg-carbon-fiber", name: "PETG com fibra de carbono", unit: "g", rateUnit: "/kg" },
+  { id: "wood-pla", name: "PLA com madeira", unit: "g", rateUnit: "/kg" },
+  { id: "resina-uv", name: "Resina UV", unit: "mL", rateUnit: "/L" },
+  { id: "resina-water-washable", name: "Resina lavável em água", unit: "mL", rateUnit: "/L" },
+  { id: "resina-abs-like", name: "Resina ABS-like", unit: "mL", rateUnit: "/L" }
 ];
 
 const toast = document.querySelector("#toast");
@@ -171,12 +181,15 @@ document.addEventListener("click", (event) => {
 
 document.querySelector("#pricing-form").addEventListener("submit", (event) => {
   event.preventDefault();
+  normalizeMaterialAmount();
+  normalizePrintTime();
   const error = document.querySelector("#pricing-error");
   error.hidden = true;
 
   const productName = document.querySelector("#product-name").value.trim();
   const materialId = document.querySelector("#material-type").value;
   const material = materials.find((item) => item.id === materialId);
+  const materialAmountUnit = document.querySelector("#material-amount-unit").value;
   const costFields = [
     "#material-amount",
     "#material-rate",
@@ -189,7 +202,9 @@ document.querySelector("#pricing-form").addEventListener("submit", (event) => {
   const [amountInput, materialRateInput, timeInput, powerInput, electricityInput, maintenanceInput, extraInput] = costFields;
   const materialAmount = Number(amountInput);
   const materialRate = Number(materialRateInput);
-  const printTime = Number(timeInput);
+  const enteredPrintTime = Number(timeInput);
+  const printTimeUnit = document.querySelector("#print-time-unit").value;
+  const printTime = printTimeUnit === "minutes" ? enteredPrintTime / 60 : enteredPrintTime;
   const printerPower = Number(powerInput);
   const electricityRate = Number(electricityInput);
   const maintenanceRate = Number(maintenanceInput);
@@ -201,7 +216,8 @@ document.querySelector("#pricing-form").addEventListener("submit", (event) => {
 
   if (!productName) return showPricingError("Informe o nome do produto.");
   const costInputs = [materialAmount, materialRate, printTime, printerPower, electricityRate, maintenanceRate, extraCosts];
-  if (!material || costFields.some((value) => !value) ||
+  if (!material || ![material.unit, material.rateUnit.slice(1)].includes(materialAmountUnit) ||
+      costFields.some((value) => !value) ||
       !costInputs.every((value) => Number.isFinite(value) && value >= 0)) {
     return showPricingError("Informe valores válidos e iguais ou maiores que zero para material, tempo e custos.");
   }
@@ -212,7 +228,10 @@ document.querySelector("#pricing-form").addEventListener("submit", (event) => {
     return showPricingError("A soma dos impostos e da margem precisa ser menor que 100%.");
   }
 
-  const materialCost = materialAmount * materialRate / 1000;
+  const amountInRateUnit = materialAmountUnit === material.rateUnit.slice(1)
+    ? materialAmount
+    : materialAmount / 1000;
+  const materialCost = amountInRateUnit * materialRate;
   const energyCost = printerPower / 1000 * printTime * electricityRate;
   const maintenanceCost = maintenanceRate * printTime;
   const totalCost = materialCost + energyCost + maintenanceCost + extraCosts;
@@ -228,7 +247,7 @@ document.querySelector("#pricing-form").addEventListener("submit", (event) => {
     totalCost,
     materialType: material.name,
     materialAmount,
-    materialUnit: material.unit,
+    materialUnit: materialAmountUnit,
     materialRate,
     printTime,
     printerPower,
@@ -401,11 +420,46 @@ function syncMaterialRate() {
   const tableRate = document.querySelector(`[data-material-rate="${materialId}"]`);
   if (!material || !tableRate) return;
 
+  const amountUnitSelect = document.querySelector("#material-amount-unit");
+  const previousUnit = amountUnitSelect.value;
+  const rateBaseUnit = material.rateUnit.slice(1);
+  amountUnitSelect.replaceChildren();
+  [material.unit, rateBaseUnit].forEach((unit) => {
+    const option = document.createElement("option");
+    option.value = unit;
+    option.textContent = unit;
+    amountUnitSelect.append(option);
+  });
+  amountUnitSelect.value = [material.unit, rateBaseUnit].includes(previousUnit)
+    ? previousUnit
+    : material.unit;
+
   priceInput.value = tableRate.value;
   priceInput.setAttribute("aria-label", `Preço do material por ${material.rateUnit.slice(1)}`);
-  document.querySelector("#material-unit").textContent = `(${material.unit})`;
-  document.querySelector("#material-unit-suffix").textContent = material.unit;
   document.querySelector("#material-rate-unit").textContent = material.rateUnit;
+  document.querySelector("#material-amount-help").textContent =
+    `A partir de 1.000 ${material.unit}, a quantidade é convertida automaticamente para ${rateBaseUnit}.`;
+}
+
+function normalizeMaterialAmount() {
+  const amountInput = document.querySelector("#material-amount");
+  const amountUnitSelect = document.querySelector("#material-amount-unit");
+  const material = materials.find((item) => item.id === document.querySelector("#material-type").value);
+  const amount = Number(amountInput.value);
+  if (material && amountInput.value && amount >= 1000 && amountUnitSelect.value === material.unit) {
+    amountInput.value = String(amount / 1000);
+    amountUnitSelect.value = material.rateUnit.slice(1);
+  }
+}
+
+function normalizePrintTime() {
+  const timeInput = document.querySelector("#print-time");
+  const timeUnitSelect = document.querySelector("#print-time-unit");
+  const minutes = Number(timeInput.value);
+  if (timeInput.value && minutes >= 60 && timeUnitSelect.value === "minutes") {
+    timeInput.value = String(minutes / 60);
+    timeUnitSelect.value = "hours";
+  }
 }
 
 const materialSelect = document.querySelector("#material-type");
@@ -419,6 +473,8 @@ materialSelect.addEventListener("change", () => {
   syncMaterialRate();
   document.querySelector("#material-amount").value = "";
 });
+document.querySelector("#material-amount").addEventListener("change", normalizeMaterialAmount);
+document.querySelector("#print-time").addEventListener("change", normalizePrintTime);
 document.querySelectorAll("[data-material-rate]").forEach((input) => {
   input.addEventListener("input", () => {
     if (materialSelect.value === input.dataset.materialRate) syncMaterialRate();
