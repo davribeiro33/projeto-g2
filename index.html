@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1120">
+  <meta name="description" content="Precifique produtos impressos em 3D considerando filamento, tempo, energia e margem de lucro.">
+  <title>Filamento 3D — Precificador inteligente</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#inicio" data-page-link="inicio" aria-label="Filamento 3D — início">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 4h14v11H5z"/><path d="M8 7h8M8 10h8M8 13h8M3 19h18M8 15v4m8-4v4"/></svg>
+        </span>
+        <span>FILAMENTO <strong>3D</strong></span>
+      </a>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <button class="nav-link active" type="button" data-page="inicio">Início</button>
+        <button class="nav-link" type="button" data-page="precificador">Precificador</button>
+        <button class="nav-link" type="button" data-page="educacao">Aprenda</button>
+      </nav>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Ativar tema claro">
+        <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        <span>Tema</span>
+      </button>
+    </header>
+
+    <main id="main-content">
+      <section id="inicio" class="page-view active" aria-labelledby="home-title">
+        <div class="hero panel">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="pulse-dot"></span> PRECIFICAÇÃO PARA IMPRESSÃO 3D</p>
+            <h1 id="home-title">Dê forma às suas ideias. <span>Precifique com confiança.</span></h1>
+            <p class="hero-description">Calcule o custo real de cada peça, do filamento à energia, e descubra um preço de venda que valorize seu trabalho.</p>
+            <button class="button button-primary" type="button" data-page="precificador">
+              Acessar Precificador <span aria-hidden="true">→</span>
+            </button>
+          </div>
+          <div class="hero-visual printer-visual" role="img" aria-label="Ilustração de uma impressora 3D fabricando uma peça">
+            <div class="printer-glow"></div>
+            <div class="printer-frame">
+              <span class="printer-filament"></span>
+              <span class="printer-head"></span>
+              <span class="printer-nozzle"></span>
+              <span class="printer-object"></span>
+              <span class="printer-bed"></span>
+            </div>
+            <span class="spool spool-blue"></span><span class="spool spool-violet"></span>
+          </div>
+        </div>
+        <section class="panel app-qr-card" aria-labelledby="app-qr-title">
+          <div class="app-qr-copy">
+            <p class="eyebrow">ACESSE EM OUTRO DISPOSITIVO</p>
+            <h2 id="app-qr-title">Abra o app pelo celular</h2>
+            <p>Escaneie o QR code com a câmera do celular para abrir o Filamento 3D.</p>
+            <p>O endereço atual é enviado a um serviço online para gerar a imagem do QR code.</p>
+            <button id="generate-app-qr" class="button button-primary" type="button">Gerar QR code</button>
+            <p id="app-qr-status" class="app-qr-status" role="status" aria-live="polite" hidden></p>
+          </div>
+          <img id="app-qr-code" class="app-qr-code" alt="QR code para acessar o Filamento 3D" hidden>
+        </section>
+      </section>
+
+      <section id="precificador" class="page-view" aria-labelledby="pricing-title" hidden>
+        <div class="page-heading"><p class="eyebrow">PRECIFICAÇÃO PARA IMPRESSÃO 3D</p><h1 id="pricing-title">Quanto custa a sua peça?</h1><p>Inclua material, tempo de máquina e despesas para calcular um preço de venda sustentável.</p></div>
+        <div class="calculator-layout">
+          <form id="pricing-form" class="panel form-card" novalidate>
+            <div class="card-heading"><span class="heading-icon blue-icon">▦</span><div><h2>Dados da impressão</h2><p>Informe o consumo da peça e os custos da sua impressora.</p></div></div>
+            <label for="product-name">Nome do produto</label>
+            <input id="product-name" name="productName" type="text" maxlength="80" placeholder="Ex.: Suporte articulado" required>
+            <div class="form-row">
+              <div class="field"><label for="material-type">Material</label><select id="material-type" name="materialType" required></select></div>
+              <div class="field"><label for="material-amount">Quantidade utilizada <span id="material-unit">(g)</span></label><div class="input-affix"><input id="material-amount" name="materialAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="0" required><span id="material-unit-suffix">g</span></div></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label for="material-rate">Preço do material</label><div class="input-affix"><span>R$</span><input id="material-rate" name="materialRate" type="number" min="0" step="0.01" inputmode="decimal" required><span id="material-rate-unit">/kg</span></div><small>Preço editável; a tabela abaixo é ilustrativa.</small></div>
+              <div class="field"><label for="print-time">Tempo de impressão</label><div class="input-affix"><input id="print-time" name="printTime" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0" required><span>horas</span></div></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label for="printer-power">Potência média da impressora</label><div class="input-affix"><input id="printer-power" name="printerPower" type="number" min="0" step="1" inputmode="decimal" value="150" required><span>W</span></div><small>Consulte a potência média do equipamento.</small></div>
+              <div class="field"><label for="electricity-rate">Tarifa de energia</label><div class="input-affix"><span>R$</span><input id="electricity-rate" name="electricityRate" type="number" min="0" step="0.01" inputmode="decimal" value="0.90" required><span>/kWh</span></div></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label for="maintenance-rate">Manutenção por hora</label><div class="input-affix"><span>R$</span><input id="maintenance-rate" name="maintenanceRate" type="number" min="0" step="0.01" inputmode="decimal" value="0" required><span>/h</span></div><small>Reserva para desgaste e reposição de peças.</small></div>
+              <div class="field"><label for="extra-costs">Custos adicionais</label><div class="input-affix"><span>R$</span><input id="extra-costs" name="extraCosts" type="number" min="0" step="0.01" inputmode="decimal" value="0" required></div><small>Ex.: embalagem, acabamento e mão de obra.</small></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label for="tax-rate">Impostos</label><div class="input-affix"><input id="tax-rate" name="taxRate" type="number" min="0" max="99.9" step="0.1" inputmode="decimal" value="0" required><span>%</span></div><small>Percentual sobre o preço final.</small></div>
+              <div class="field"><label for="profit-margin">Margem de lucro desejada</label><div class="input-affix"><input id="profit-margin" name="profitMargin" type="number" min="0" max="99.9" step="0.1" inputmode="decimal" value="30" required><span>%</span></div><small>Percentual sobre o preço final.</small></div>
+            </div>
+            <p id="pricing-error" class="form-error" role="alert" hidden></p>
+            <div class="form-actions"><button class="button button-primary" type="submit">Calcular preço <span aria-hidden="true">→</span></button><button id="clear-pricing" class="button button-secondary" type="button">Limpar campos</button></div>
+            <p class="form-note"><span aria-hidden="true">ⓘ</span> Energia = potência (kW) × horas × tarifa. Margem e impostos incidem sobre o preço final.</p>
+          </form>
+
+          <aside class="panel result-card">
+            <div class="card-heading"><span class="heading-icon green-icon">↗</span><div><h2>Resultado do cálculo</h2><p id="result-product-name">Preencha os dados para começar</p></div></div>
+            <div id="pricing-placeholder" class="result-placeholder"><span class="placeholder-icon">⌗</span><p>Seu preço recomendado aparecerá aqui.</p><small>Vamos encontrar um valor que cubra seus custos e gere lucro.</small></div>
+            <div id="pricing-result" hidden>
+              <p class="result-label">PREÇO RECOMENDADO DE VENDA</p>
+              <p id="sale-price" class="sale-price">R$ 0,00</p>
+              <div class="result-list">
+                <div><span>Custo total</span><strong id="total-cost">R$ 0,00</strong></div>
+                <div><span>Material</span><strong id="material-cost">R$ 0,00</strong></div>
+                <div><span>Energia elétrica</span><strong id="energy-cost">R$ 0,00</strong></div>
+                <div><span>Manutenção</span><strong id="maintenance-cost">R$ 0,00</strong></div>
+                <div><span>Custos adicionais</span><strong id="extra-cost-result">R$ 0,00</strong></div>
+                <div><span>Impostos</span><strong id="tax-amount">R$ 0,00</strong></div>
+                <div class="profit-row"><span>Lucro estimado</span><strong id="estimated-profit">R$ 0,00</strong></div>
+                <div><span>Margem de lucro</span><strong id="estimated-margin">0%</strong></div>
+              </div>
+              <div class="result-actions"><button id="print-result" class="button button-secondary" type="button"><span aria-hidden="true">⎙</span> Imprimir resultado</button></div>
+            </div>
+          </aside>
+        </div>
+        <section class="panel material-panel" aria-labelledby="material-table-title">
+          <div class="table-header"><div><h2 id="material-table-title">Referência de preços de materiais</h2><p>Valores médios ilustrativos. Edite a tabela para refletir seus fornecedores.</p></div></div>
+          <div class="table-wrap material-table-wrap"><table class="material-table"><thead><tr><th>Material</th><th>Preço médio ilustrativo</th></tr></thead><tbody>
+            <tr><td>PLA</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="100" aria-label="Preço ilustrativo de PLA por quilograma" data-material-rate="pla"><span>/kg</span></label></td></tr>
+            <tr><td>PLA colorido</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="115" aria-label="Preço ilustrativo de PLA colorido por quilograma" data-material-rate="pla-colorido"><span>/kg</span></label></td></tr>
+            <tr><td>PLA Silk</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="130" aria-label="Preço ilustrativo de PLA Silk por quilograma" data-material-rate="pla-silk"><span>/kg</span></label></td></tr>
+            <tr><td>PLA Matte</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="125" aria-label="Preço ilustrativo de PLA Matte por quilograma" data-material-rate="pla-matte"><span>/kg</span></label></td></tr>
+            <tr><td>ABS</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="110" aria-label="Preço ilustrativo de ABS por quilograma" data-material-rate="abs"><span>/kg</span></label></td></tr>
+            <tr><td>PETG</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="120" aria-label="Preço ilustrativo de PETG por quilograma" data-material-rate="petg"><span>/kg</span></label></td></tr>
+            <tr><td>TPU</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="160" aria-label="Preço ilustrativo de TPU por quilograma" data-material-rate="tpu"><span>/kg</span></label></td></tr>
+            <tr><td>Resina UV</td><td><label class="table-price"><span>R$</span><input type="number" min="0" step="0.01" value="180" aria-label="Preço ilustrativo de resina UV por litro" data-material-rate="resina-uv"><span>/L</span></label></td></tr>
+          </tbody></table></div>
+        </section>
+        <details class="panel utility-details">
+          <summary>Histórico de cálculos <span id="history-count">0 registros</span></summary>
+          <div class="table-header history-table-header"><div><p>Os dados ficam salvos apenas neste navegador.</p></div><button id="export-csv" class="button button-secondary" type="button">↓ Exportar CSV</button></div>
+          <div class="table-wrap"><table class="history-table"><thead><tr><th>Produto</th><th>Data</th><th>Custo</th><th>Preço de venda</th><th>Lucro</th><th><span class="visually-hidden">Ações</span></th></tr></thead><tbody id="history-rows"></tbody></table><div id="history-empty" class="empty-state"><span>▤</span><strong>Seu histórico está vazio</strong><p>Os cálculos que você salvar aparecerão aqui.</p></div></div>
+        </details>
+        <details class="panel utility-details">
+          <summary>Calculadora de ponto de equilíbrio</summary>
+          <div class="utility-content">
+          <div class="calculator-layout break-even-layout">
+          <form id="break-even-form" class="panel form-card" novalidate>
+            <div class="card-heading"><span class="heading-icon violet-icon">⌁</span><div><h2>Custos fixos e variáveis</h2><p>Informe os valores mensais e por unidade.</p></div></div>
+            <div class="field"><label for="fixed-costs">Custos fixos mensais</label><div class="input-affix"><span>R$</span><input id="fixed-costs" type="text" inputmode="decimal" placeholder="0,00" required></div><small>Ex.: aluguel, internet, salários</small></div>
+            <div class="field"><label for="unit-price">Preço de venda por unidade</label><div class="input-affix"><span>R$</span><input id="unit-price" type="text" inputmode="decimal" placeholder="0,00" required></div></div>
+            <div class="field"><label for="variable-cost">Custo variável por unidade</label><div class="input-affix"><span>R$</span><input id="variable-cost" type="text" inputmode="decimal" placeholder="0,00" required></div><small>Ex.: matéria-prima e embalagem</small></div>
+            <p id="break-even-error" class="form-error" role="alert" hidden></p>
+            <div class="form-actions"><button class="button button-primary" type="submit">Calcular equilíbrio <span aria-hidden="true">→</span></button><button id="clear-break-even" class="button button-secondary" type="button">Limpar campos</button></div>
+          </form>
+          <aside class="panel result-card break-result-card">
+            <div class="card-heading"><span class="heading-icon green-icon">◎</span><div><h2>Seu ponto de equilíbrio</h2><p>Meta mínima para cobrir os custos do mês.</p></div></div>
+            <div id="break-placeholder" class="result-placeholder"><span class="placeholder-icon">◎</span><p>O resultado aparecerá aqui.</p><small>Informe seus custos e valores por unidade para começar.</small></div>
+            <div id="break-result" hidden>
+              <div class="break-even-number"><strong id="break-units">0</strong><span>unidades para atingir o equilíbrio</span></div>
+              <div class="result-list">
+                <div><span>Receita necessária</span><strong id="break-revenue">R$ 0,00</strong></div>
+                <div><span>Custos fixos cobertos</span><strong id="break-fixed">R$ 0,00</strong></div>
+                <div class="profit-row"><span>Resultado estimado nessa quantidade</span><strong id="break-result-value">R$ 0,00</strong></div>
+              </div>
+              <p class="form-note">A quantidade é arredondada para cima, pois não é possível vender uma fração de unidade.</p>
+            </div>
+          </aside>
+          </div>
+          </div>
+        </details>
+      </section>
+
+      <section id="educacao" class="page-view" aria-labelledby="learn-title" hidden>
+        <div class="page-heading"><p class="eyebrow">IMPRESSÃO 3D E PRECIFICAÇÃO</p><h1 id="learn-title">Aprenda a precificar suas peças</h1><p>Conceitos rápidos para produzir melhor e cobrar com segurança.</p></div>
+        <div class="learn-grid">
+          <article class="panel learn-card"><span class="learn-number">01 · IMPRESSÃO 3D</span><h2>Da ideia à peça</h2><p>A impressora deposita material camada por camada. O fatiador estima o consumo e o tempo, mas suportes, purgas e falhas também podem aumentar o material gasto.</p></article>
+          <article class="panel learn-card"><span class="learn-number">02 · MATERIAIS</span><h2>Qual filamento escolher?</h2><p>PLA é versátil e fácil de imprimir; ABS e PETG oferecem outras propriedades mecânicas e térmicas; TPU é flexível. PLA Silk e Matte variam no acabamento. Resina UV é comum em peças de alto detalhe.</p></article>
+          <article class="panel learn-card"><span class="learn-number">03 · CUSTOS</span><h2>O que entra no custo?</h2><p>Some material, energia, manutenção e gastos adicionais como acabamento, embalagem e mão de obra. Considere perdas e retrabalho: uma impressão malsucedida também consome recursos.</p></article>
+          <article class="panel learn-card"><span class="learn-number">04 · MARGEM</span><h2>Margem de lucro</h2><p>Margem é a parcela do preço final que sobra como lucro depois de pagar custos e impostos. O cálculo deste sistema considera margem e impostos sobre o preço de venda.</p><div class="formula-chip">Preço = custo ÷ [1 − (impostos + margem) ÷ 100]</div></article>
+          <article class="panel learn-card"><span class="learn-number">05 · MARKUP</span><h2>Margem não é markup</h2><p>Markup é um multiplicador aplicado ao custo; margem é o percentual do preço final que representa lucro. Aplicar 30% sobre o custo não resulta em margem de 30%.</p><div class="formula-chip">Markup = preço ÷ custo</div></article>
+          <article class="panel learn-card"><span class="learn-number">06 · PRECIFICAÇÃO</span><h2>Preço além da fórmula</h2><p>Use o custo como base, depois compare seu preço com o mercado e o valor percebido. Não reduza o preço sem conferir se a margem ainda cobre o seu trabalho e a operação.</p></article>
+          <article class="panel learn-card learn-card-wide"><span class="learn-number">07 · DICAS PRÁTICAS</span><h2>Revise e registre seus números</h2><p>Atualize tarifas e preços de fornecedores, confira o consumo real das peças e revise a margem com frequência. Os valores da tabela de materiais são apenas ilustrativos e devem ser ajustados.</p><button class="button button-primary" type="button" data-page="precificador">Acessar Precificador <span aria-hidden="true">→</span></button></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer"><span>© <span id="current-year"></span> FILAMENTO 3D</span><span>Precifique cada camada com confiança.</span></footer>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+</body>
+</html>
